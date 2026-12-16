@@ -161,7 +161,7 @@ $('snd').onclick=()=>{muted=!muted;$('snd').textContent='Ljud: '+(muted?'av':'p�
 /* ---------- input ---------- */
 const K={left:0,right:0,up:0,down:0,act:0,fa:0};let actEdge=false,faEdge=false,blockAct=false;
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'act',KeyE:'fa',KeyF:'fa'};
-addEventListener('keydown',e=>{audio();if(!ov.hidden&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();if(!e.repeat&&G.onGo)G.onGo();if(e.code==='Space')blockAct=true;return}
+addEventListener('keydown',e=>{audio();if(e.code==='Digit9'&&e.shiftKey){e.preventDefault();if(!e.repeat)skipLvl();return}if(!ov.hidden&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();if(!e.repeat&&G.onGo)G.onGo();if(e.code==='Space')blockAct=true;return}
  const k=map[e.code];if(k){e.preventDefault();if(k==='act'){if(blockAct)return;if(!K.act)actEdge=true}if(k==='fa'&&!K.fa)faEdge=true;K[k]=1}
  if(e.code==='Escape')menu()});
 addEventListener('keyup',e=>{const k=map[e.code];if(k){K[k]=0;if(k==='act')blockAct=false}});
@@ -1071,6 +1071,11 @@ function timeUp(){const n=G.lvl,m=TO_TXT[TO_LVL[n]||'emil'];G.state='over';G.ret
   $('slussgo').onclick=()=>{if(left<=0){audio();retry()}};
   slussT=setInterval(()=>{const b=$('slussgo');if(!b){clearInterval(slussT);return}left--;if(left<=0){clearInterval(slussT);b.disabled=false;b.textContent='Fortsätt';b.focus({preventScroll:true})}else b.textContent=`Slussen öppnas om ${left} s`},1000)}
  else show({bg:INFO[n].bg,k:'Tiden tog slut!',t:m[0],p:[m[1]],b:'Försök igen',go:retry})}
+function skipLvl(){const n=G.lvl;if(G.state==='menu'||!n)return;clearInterval(slussT);stopLoops();toast('Avsnittet hoppades över',2000);
+ if(n<BOSS){save={lvl:n+1,retries:G.retries};saveGame();intro(n+1)}
+ else if(n===BOSS){G.state='play';win('Johan tog sig förbi Emil!','',true)}
+ else if(n===BOX){G.state='play';boxEnd(true)}
+ else{const back=G.retLvl||TRUCK;G.retLvl=0;intro(back)}}
 function faFail(why){G.state='over';G.retLvl=G.lvl;G.retries++;stopLoops();beep(110,.6,'sawtooth',.08);
  show({bg:null,k:'Farligt avfall felhanterat',t:'Boxning mot Petri!',p:[why,'Petri har sett allt och väntar uppe vid <b>trekanten</b>. Vinn matchen för att få göra om banan.'],b:'Till boxningsmatchen',go:()=>intro(BOX)})}
 function hardFail(){G.state='over';G.retLvl=G.lvl;G.retries++;stopLoops();beep(110,.6,'sawtooth',.08);

@@ -40,7 +40,7 @@ header .hlogo{height:40px;margin-left:auto;align-self:center}@media(max-width:62
 <style>
 main{max-width:1000px;margin:auto;padding:14px 12px 28px}
 #hud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:var(--panel);padding:8px 12px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px}
-#hl{color:var(--hv);font-family:Bungee,sans-serif;font-weight:400}
+#hl{color:var(--hv);font-family:Bungee,sans-serif;font-weight:400;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #hg{color:var(--mut);flex:1 1 200px}
 #hud .sp{display:flex;gap:6px;margin-left:auto}
 #hud button{background:#34383c;color:var(--ink);border:0;border-radius:6px;padding:6px 10px;min-height:36px;font-size:14px}
@@ -66,7 +66,7 @@ body.touch .card .btn.sm{min-height:32px;padding:4px 9px;font-size:12.5px}@conta
 .guide{display:block;width:100%;max-width:460px;border-radius:6px;background:#fff;margin-top:6px}
 </style>
 <main>
-<div id="hud"><b id="hl">Markgubbens äventyr</b><span id="hg">Välj etapp</span><span id="hp"></span><span id="ht"></span><span class="sp"><button id="fs" type="button">Helskärm</button><button id="gbtn" type="button">Guide</button><button id="snd" type="button">Ljud: på</button><button id="menu" type="button">Meny</button></span></div>
+<div id="hud"><b id="hl">Markgubbens äventyr</b><span id="hg"></span><span id="hp"></span><span id="ht"></span><span class="sp"><button id="fs" type="button">Helskärm</button><button id="gbtn" type="button">Guide</button><button id="snd" type="button">Ljud: på</button><button id="menu" type="button">Meny</button></span></div>
 <div id="stage">
 <canvas id="cv" width="960" height="640"></canvas>
 <div id="ov"><div class="card"><small>Laddar…</small><h2>Markgubben</h2></div></div>
@@ -161,7 +161,7 @@ $('snd').onclick=()=>{muted=!muted;$('snd').textContent='Ljud: '+(muted?'av':'p�
 /* ---------- input ---------- */
 const K={left:0,right:0,up:0,down:0,act:0,fa:0};let actEdge=false,faEdge=false,blockAct=false;
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'act',KeyE:'fa',KeyF:'fa'};
-addEventListener('keydown',e=>{audio();if(e.code==='Digit9'&&e.shiftKey){e.preventDefault();if(!e.repeat)skipLvl();return}if(!ov.hidden&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();if(!e.repeat&&G.onGo)G.onGo();if(e.code==='Space')blockAct=true;return}
+addEventListener('keydown',e=>{audio();if(((e.code==='Digit9'||e.code==='Numpad9')&&e.shiftKey)||e.key===')'){e.preventDefault();if(!e.repeat)skipLvl();return}if(!ov.hidden&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();if(!e.repeat&&G.onGo)G.onGo();if(e.code==='Space')blockAct=true;return}
  const k=map[e.code];if(k){e.preventDefault();if(k==='act'){if(blockAct)return;if(!K.act)actEdge=true}if(k==='fa'&&!K.fa)faEdge=true;K[k]=1}
  if(e.code==='Escape')menu()});
 addEventListener('keyup',e=>{const k=map[e.code];if(k){K[k]=0;if(k==='act')blockAct=false}});
@@ -1046,7 +1046,7 @@ $('fs').onclick=()=>{audio();document.body.classList.contains('full')?exitFull()
 for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(!isFS()&&apiFS){apiFS=false;setFull(false)}});
 if(STANDALONE){setFull(true);$('fs').hidden=true}
 function play(n,ret){if(TOUCH&&!STANDALONE)enterFull(true);G.retries=ret;intro(n)}
-function menu(){G.state='menu';loop(gBlow,0);loop(gVib,0);document.body.classList.remove('fa');$('hl').textContent='Markgubbens äventyr';$('hg').textContent='Välj etapp';$('hp').textContent='';$('ht').textContent='';
+function menu(){G.state='menu';loop(gBlow,0);loop(gVib,0);document.body.classList.remove('fa');$('hl').textContent='Markgubbens äventyr';$('hg').textContent='';$('hp').textContent='';$('ht').textContent='';
  show({bg:'h1',top:'<div class="logo"><img src="img/tysslinge.png" alt="Tysslinge Bolagen"></div>',portrait:1,k:'Ett spel om markgubben som är släkt med Kung Keno på Fårö som försöker ta sig igenom Tysslingebolagens fartfyllda vardag utan att stuka foten',kc:'keep',t:'Markgubbens äventyr',p:['Blås rent berg, schakta, packa, sortera massor, rädda material för återbruk, kör lastväxlare och betong med <b>Wille Wetonn</b> och <b>Chonni-Betång</b> – och ta dig sedan förbi <b>Chefernas Chef Emil</b> i sin överdimensionerade grävmaskin. Sköter du dig inte blir det en fight med <b>Petri</b> på BOBCON.'],
   btns:`<button class="btn" id="go">${save.lvl>1?'Fortsätt där du slutade':'Starta spelet'}</button>`+(save.lvl>1?`<button class="btn alt sm" id="rs">Börja om från början</button>`:'')+`<button class="btn alt sm" id="gd">Sorteringsguide</button>`,gback:menu,go:()=>play(clamp(save.lvl|0,1,BOSS),save.retries|0)});
  const rs=$('rs');if(rs)rs.onclick=()=>{audio();show({bg:'h1',k:'Börja om',t:'Vill du börja om från början?',p:['Ditt sparade spel försvinner och du startar från första etappen.'],btns:`<button class="btn" id="go">Ja, börja om</button><button class="btn alt" id="no">Avbryt</button>`,go:()=>{save={lvl:1,retries:0};saveGame();play(1,0)}});$('no').onclick=()=>{audio();menu()}}}
@@ -1076,6 +1076,7 @@ function skipLvl(){const n=G.lvl;if(G.state==='menu'||!n)return;clearInterval(sl
  else if(n===BOSS){G.state='play';win('Johan tog sig förbi Emil!','',true)}
  else if(n===BOX){G.state='play';boxEnd(true)}
  else{const back=G.retLvl||TRUCK;G.retLvl=0;intro(back)}}
+{let lp=0;const h=$('hl'),stop=()=>clearTimeout(lp);h.addEventListener('pointerdown',()=>{stop();lp=setTimeout(skipLvl,1500)});for(const ev of ['pointerup','pointerleave','pointercancel'])h.addEventListener(ev,stop);h.addEventListener('contextmenu',e=>e.preventDefault())}
 function faFail(why){G.state='over';G.retLvl=G.lvl;G.retries++;stopLoops();beep(110,.6,'sawtooth',.08);
  show({bg:null,k:'Farligt avfall felhanterat',t:'Boxning mot Petri!',p:[why,'Petri har sett allt och väntar uppe vid <b>trekanten</b>. Vinn matchen för att få göra om banan.'],b:'Till boxningsmatchen',go:()=>intro(BOX)})}
 function hardFail(){G.state='over';G.retLvl=G.lvl;G.retries++;stopLoops();beep(110,.6,'sawtooth',.08);
@@ -1104,6 +1105,6 @@ G.lvl=BOSS;prep(BOSS);menu();
 requestAnimationFrame(frame);
 }
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<script>if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}</script>
 </body>
 </html>

@@ -59,6 +59,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;image-rendering:aut
 .btn.alt{background:#2c3034;color:var(--ink)}
 .btn[data-done]::after{content:" ✓"}
 .btn.sm{padding:6px 11px;min-height:38px;font-size:14px}
+.nm{display:block;width:100%;max-width:340px;font:700 18px Barlow,sans-serif;padding:10px 12px;margin:4px 0;border-radius:8px;border:2px solid var(--hv);background:#17191b;color:var(--ink);user-select:text;-webkit-user-select:text}.nm:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .card small.keep{max-width:52ch;line-height:1.3;margin-bottom:4px}@container (max-width:520px){.card small.keep{display:block;font-size:11px}}
 body.touch .card .btn.sm{min-height:32px;padding:4px 9px;font-size:12.5px}@container (max-width:640px){.hero p{display:none}}
 .logo{display:inline-block;background:#fff;border-radius:10px;padding:8px 14px;margin-bottom:10px}.logo img{display:block;height:clamp(24px,5cqw,46px)}
@@ -129,7 +130,8 @@ const R=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k;
 const $=id=>document.getElementById(id);
 const imgs={h1:'hall1.jpg',h2:'hall2.jpg',tys:'img/tysslinge.png',z:'img/z.png',teg:'img/tegab.png'};
 const TOUCH=document.body.classList.contains('touch'),KEY=TOUCH?'Verktyg':'Mellanslag',FKEY=TOUCH?'⚠':'E';
-let tegDark=null;
+let tegDark=null,NAME='Markgubben';try{const sv=JSON.parse(localStorage.getItem('markgubben-spar')||'{}');if(sv.name)NAME=sv.name}catch(e){}
+const nm=s=>String(s).replace(/\{N\}/g,NAME),cleanName=v=>String(v).replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
 let UI=1;
 const pics={};for(const k in imgs){const i=new Image();if(k==='teg')i.onload=()=>{tegDark=mk(i.naturalWidth,i.naturalHeight,(g,w,h)=>{g.drawImage(i,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#17191b';g.fillRect(0,0,w,h)});try{drawPortrait()}catch(e){}};i.src=imgs[k];pics[k]=i}
 
@@ -161,7 +163,7 @@ $('snd').onclick=()=>{muted=!muted;$('snd').textContent='Ljud: '+(muted?'av':'p�
 /* ---------- input ---------- */
 const K={left:0,right:0,up:0,down:0,act:0,fa:0};let actEdge=false,faEdge=false,blockAct=false;
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'act',KeyE:'fa',KeyF:'fa'};
-addEventListener('keydown',e=>{audio();if(((e.code==='Digit9'||e.code==='Numpad9')&&e.shiftKey)||e.key===')'){e.preventDefault();if(!e.repeat)skipLvl();return}if(!ov.hidden&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();if(!e.repeat&&G.onGo)G.onGo();if(e.code==='Space')blockAct=true;return}
+addEventListener('keydown',e=>{audio();if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'){e.preventDefault();if(G.onGo)G.onGo()}return}if(((e.code==='Digit9'||e.code==='Numpad9')&&e.shiftKey)||e.key===')'){e.preventDefault();if(!e.repeat)skipLvl();return}if(!ov.hidden&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();if(!e.repeat&&G.onGo)G.onGo();if(e.code==='Space')blockAct=true;return}
  const k=map[e.code];if(k){e.preventDefault();if(k==='act'){if(blockAct)return;if(!K.act)actEdge=true}if(k==='fa'&&!K.fa)faEdge=true;K[k]=1}
  if(e.code==='Escape')menu()});
 addEventListener('keyup',e=>{const k=map[e.code];if(k){K[k]=0;if(k==='act')blockAct=false}});
@@ -237,7 +239,7 @@ function person(o){
  ctx.restore();
  if(o.name&&sk<.3)label(o.name,x,y-56-6*UI,'rgba(20,22,24,.75)',o.nameCol||'#f5c400');
 }
-function johan(){person({x:P.x,y:P.y,fx:P.fx,fy:P.fy,walk:P.walk,moving:P.moving,sink:P.sink,vest:'#c9f227',helmet:'#ff7a12',beard:'#8a5a32',name:'Johan',logo:true,tool,over:P.carry?()=>{drawItem(P.carry,0,-62,.8)}:null})}
+function johan(){person({x:P.x,y:P.y,fx:P.fx,fy:P.fy,walk:P.walk,moving:P.moving,sink:P.sink,vest:'#c9f227',helmet:'#ff7a12',beard:'#8a5a32',name:NAME,logo:true,tool,over:P.carry?()=>{drawItem(P.carry,0,-62,.8)}:null})}
 function gloves(col,pt,fx,fy){const e=pt>0?Math.sin(clamp(1-pt/.22,0,1)*Math.PI):0;
  for(const s of [-1,1]){const ex=s===1?fx*20*e:0,ey=s===1?fy*14*e:0;ctx.fillStyle=col;ctx.beginPath();ctx.arc(s*13+ex,-23+ey,6.5,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(s*13+ex-2,-25+ey,2,0,7);ctx.fill();ctx.fillStyle='#f4f4ef';ctx.fillRect(s*13+ex-4,-18+ey,8,3)}}
 function tool(){const fx=P.fx,fy=P.fy,on=K.act&&!blockAct;
@@ -279,7 +281,7 @@ function loader(v,load,kind,bl,nl){ctx.save();ctx.translate(v.x,v.y);ctx.rotate(
  ctx.fillStyle='#e0a800';ctx.fillRect(18,-16,18,4);ctx.fillRect(18,12,18,4);
  if(kind==='blade'){ctx.fillStyle='#ff8a1a';ctx.beginPath();ctx.moveTo(34,-38);ctx.lineTo(46,-32);ctx.lineTo(46,32);ctx.lineTo(34,38);ctx.fill();ctx.fillStyle='#17191b';ctx.fillRect(44,-32,3,64);if(bl>0){ctx.fillStyle='#f6f9fc';ctx.beginPath();ctx.ellipse(52,0,5+bl*10,10+bl*22,0,0,7);ctx.fill()}}else{ctx.fillStyle='#3e4246';ctx.fillRect(34,-23,12,46);ctx.fillStyle='#8a8f94';ctx.fillRect(44,-23,2,46)}
  if(load){if(load.bag){ctx.fillStyle='#f4f1e6';ctx.fillRect(32,-14,26,28);ctx.fillStyle=load.c;ctx.fillRect(35,-11,20,22);ctx.strokeStyle='#1d4f9c';ctx.lineWidth=2;ctx.strokeRect(32,-14,26,28)}else drawItem(load,40,0,.85)}
- ctx.restore();if(!nl)label(v.name||'Johan',v.x,v.y-38,'rgba(20,22,24,.75)','#f5c400')}
+ ctx.restore();if(!nl)label(v.name||NAME,v.x,v.y-38,'rgba(20,22,24,.75)','#f5c400')}
 function truckTop(x,y,dir,kind,cargo){ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
  const green=kind==='bob'?'#1d4f9c':'#0f7d47';
  ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-62,-20,132,46);
@@ -313,7 +315,7 @@ const L1={init(){this.d=new Float32Array(COLS*ROWS);this.n=0;for(let r=0;r<ROWS;
     const dot=d<1?1:(vx*P.fx+vy*P.fy)/d;if(dot<.78&&d>22)continue;this.d[i]=Math.max(0,this.d[i]-dt*2.4*(1-d/140));if(R()<.08)part(c*T+16,r*T+16,P.fx*260+(R()-.5)*90,P.fy*260+(R()-.5)*90,.8,'#8a6a42',4)}
    for(let k=0;k<3;k++)part(tx,ty,P.fx*320+(R()-.5)*120,P.fy*320+(R()-.5)*120,.45,'rgba(220,220,215,.8)',3)}
   let clean=0;for(let i=0;i<this.d.length;i++)if(this.d[i]<.08)clean++;this.pct=(clean-(COLS*ROWS-this.n))/this.n;
-  if(this.pct>=.92)win('Berget är rent!','Snyggt blåst, Johan. Nu kan markduken läggas.');
+  if(this.pct>=.92)win('Berget är rent!','Snyggt blåst, '+NAME+'. Nu kan markduken läggas.');
  },
  draw(dt){ctx.drawImage(rock,0,0);for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const a=this.d[idx(c,r)];if(a>.02){ctx.globalAlpha=Math.min(1,a*1.1);ctx.drawImage(dirt[(c*7+r*3)%4],c*T,r*T)}}ctx.globalAlpha=1;
   pillars.forEach(pillar);const o=this.comp;
@@ -377,13 +379,13 @@ const L3={init(){this.tri={x:15*T+6,y:10*T+6,w:20,h:20};obst=[...pillars,this.tr
  hud(){return[`Punkter OK: ${this.pts.filter(p=>p.meas&&this.ok(p)).length} / ${this.pts.length}`]}};
 
 /* ================= ETAPP 4: BOSS EMIL ================= */
-const lines=['Johan! Är det rätt plushöjd där?','Packa varje lager, 30 cm max!','Gå inte på det opackade!','Vem har flyttat min laser?','Fika är kl 9.30, inte nu!','Planeringsskopan kommer!','Det här ska vara klart till lunch!','Har du kollat lutningen?','Hasopor bär – om det är packat!'];
+const lines=['{N}! Är det rätt plushöjd där?','Packa varje lager, 30 cm max!','Gå inte på det opackade!','Vem har flyttat min laser?','Fika är kl 9.30, inte nu!','Planeringsskopan kommer!','Det här ska vara klart till lunch!','Har du kollat lutningen?','Hasopor bär – om det är packat!'];
 const LB={init(){this.pk=new Uint8Array(COLS*BR);this.pg=new Float32Array(COLS*BR);
   const seeds=[];for(let i=0;i<16;i++)seeds.push([1+R()*28,R()*14,1.4+R()*2.2]);
   for(let r=0;r<BR;r++)for(let c=1;c<29;c++){let v=0;for(const [sx,sy,s] of seeds){const d=Math.hypot(c-sx,(r-sy)*1.2);if(d<s)v=1}if(r>=12&&c<6)v=1;this.pk[r*COLS+c]=v}
   this.door={x:22*T,w:3*T};this.pil=[[6,4],[25,9],[12,11]].map(([c,r])=>({x:c*T+2,y:FY+r*T+2,w:28,h:28}));
   for(const o of this.pil)this.pk[((o.y-FY)/T|0)*COLS+(o.x/T|0)]=1;
-  this.B={x:480,y:FY+5*T+16,a:Math.PI/2,L:110,tool:'skopa',att:3,ph:'idle',t:0,dur:2.2,ap:0,a0:0,a1:0,bub:'Välkommen till hasopor-hallen, Johan!',bt:3.5,talk:7};
+  this.B={x:480,y:FY+5*T+16,a:Math.PI/2,L:110,tool:'skopa',att:3,ph:'idle',t:0,dur:2.2,ap:0,a0:0,a1:0,bub:'Välkommen till hasopor-hallen, {N}!',bt:3.5,talk:7};
   bounds={x0:T+12,y0:FY+10,x1:W-T-12,y1:H-8};P.x=2*T+16;P.y=FY+BR*T+22;P.tool='plate';P.sink=0;this.sinkT=0;this.dead=0;G.time=0},
  cell(x,y){const c=x/T|0,r=(y-FY)/T|0;return(c>=1&&c<29&&r>=0&&r<BR)?r*COLS+c:-1},
  loosen(x,y){const i=this.cell(x,y);if(i<0)return;const B=this.B;if(Math.abs(x-B.x)<54&&Math.abs(y-B.y)<40)return;if(this.pk[i]&&R()<.3)part(x,y,(R()-.5)*90,(R()-.5)*90,.6,'#c8ccc0',4);this.pk[i]=0;this.pg[i]=0},
@@ -393,10 +395,10 @@ const LB={init(){this.pk=new Uint8Array(COLS*BR);this.pg=new Float32Array(COLS*B
   if(this.dead){this.dead+=dt;P.sink=Math.min(1,this.dead/1.1);if(this.dead>1.4)fail(this.why);if(R()<.5)part(P.x+(R()-.5)*26,P.y-4,(R()-.5)*60,-R()*50,.7,'#c8ccc0',5);return}
   const on=K.act&&!blockAct;movePlayer(dt,on?.25:1);loop(gVib,on?.05:0);
   obst=[...this.pil,{x:B.x-52,y:B.y-38,w:104,h:76}];
-  if(P.x>this.door.x+8&&P.x<this.door.x+this.door.w-8){bounds.y0=FY-30;if(P.y<FY-2){win('Johan tog sig förbi Emil!','',true);return}}else bounds.y0=FY+10;
+  if(P.x>this.door.x+8&&P.x<this.door.x+this.door.w-8){bounds.y0=FY-30;if(P.y<FY-2){win(NAME+' tog sig förbi Emil!','',true);return}}else bounds.y0=FY+10;
   if(on){const tx=P.x+P.fx*24,ty=P.y-4+P.fy*20,i=this.cell(tx,ty);if(i>=0&&!this.pk[i]){this.pg[i]+=dt/.45;if(R()<.4)part(tx+(R()-.5)*16,ty,(R()-.5)*40,-R()*40,.4,'#d4d7cc',3);if(this.pg[i]>=1){this.pk[i]=1;this.pg[i]=0;beep(220,.05,'square',.04)}}}
   for(let r=0;r<BR;r++)for(let c=1;c<29;c++){const cx=c*T+16,cy=FY+r*T+16;if(Math.abs(cx-B.x)<52&&Math.abs(cy-B.y)<38)this.pk[r*COLS+c]=1}
-  const i=this.cell(P.x,P.y-3);if(i>=0&&!this.pk[i]){this.sinkT+=dt;if(this.sinkT>.18){this.dead=.01;this.why='Johan sjönk ner i opackade hasopor!';beep(160,.6,'sawtooth',.07);this.say('Haha! Jag sa ju: packad yta!')}}else this.sinkT=0;
+  const i=this.cell(P.x,P.y-3);if(i>=0&&!this.pk[i]){this.sinkT+=dt;if(this.sinkT>.18){this.dead=.01;this.why=NAME+' sjönk ner i opackade hasopor!';beep(160,.6,'sawtooth',.07);this.say('Haha! Jag sa ju: packad yta!')}}else this.sinkT=0;
   const pa=Math.atan2(P.y-B.y,P.x-B.x),A=B;A.t+=dt;
   const turn=(to,sp)=>{let d=Math.atan2(Math.sin(to-B.a),Math.cos(to-B.a));B.a+=clamp(d,-sp*dt,sp*dt)};
   if(A.ph==='idle'){turn(pa,1.6);B.L=lerp(B.L,110,dt*3);const dx=clamp(P.x,300,680)-B.x;B.x+=clamp(dx,-40*dt,40*dt);
@@ -406,7 +408,7 @@ const LB={init(){this.pk=new Uint8Array(COLS*BR);this.pg=new Float32Array(COLS*B
   else if(A.ph==='act'){let k,hw;if(B.tool==='skopa'){k=Math.min(1,A.t/1);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;B.a=lerp(A.a0,A.a1,e);B.L=150;hw=32}else{k=Math.min(1,A.t/1.2);B.a=A.ap;B.L=lerp(240,70,k);hw=64}
    const [x1,y1,x2,y2]=this.seg(hw);for(let s=0;s<=1;s+=.08)this.loosen(lerp(x1,x2,s),lerp(y1,y2,s));
    const px=P.x,py=P.y-10,vx=x2-x1,vy=y2-y1,u=clamp(((px-x1)*vx+(py-y1)*vy)/(vx*vx+vy*vy),0,1),dd=Math.hypot(px-(x1+vx*u),py-(y1+vy*u));
-   if(dd<16){this.dead=.01;this.why=B.tool==='skopa'?'Träffad av planeringsskopan!':'Överkörd av planeringsbalken!';beep(90,.5,'sawtooth',.08);this.say('Ur vägen, Johan!')}
+   if(dd<16){this.dead=.01;this.why=B.tool==='skopa'?'Träffad av planeringsskopan!':'Överkörd av planeringsbalken!';beep(90,.5,'sawtooth',.08);this.say('Ur vägen, {N}!')}
    if(k>=1){A.ph='rec';A.t=0}}
   else if(A.ph==='rec'){if(A.t>.7){A.ph='idle';A.t=0;A.dur=.5+R()*.7;B.att--}}
   else if(A.ph==='change'){B.L=lerp(B.L,90,dt*3);if(A.t>2.6){B.tool=B.tool==='skopa'?'balk':'skopa';B.att=3;A.ph='idle';A.t=0;A.dur=.8;beep(600,.08)}}
@@ -424,7 +426,7 @@ const LB={init(){this.pk=new Uint8Array(COLS*BR);this.pg=new Float32Array(COLS*B
   const A=B;
   if(A.ph==='tele'){const fl=.25+.2*Math.sin(G.t*30);ctx.save();if(B.tool==='skopa'){ctx.strokeStyle=`rgba(229,40,30,${fl})`;ctx.lineWidth=70;ctx.beginPath();ctx.arc(B.x,B.y,150,Math.min(A.a0,A.a1),Math.max(A.a0,A.a1));ctx.stroke()}else{ctx.translate(B.x,B.y);ctx.rotate(A.ap);ctx.fillStyle=`rgba(229,40,30,${fl})`;ctx.fillRect(60,-70,190,140)}ctx.restore()}
   const exFirst=B.y<P.y;if(!exFirst)this.drawPlayer(dt);this.drawEx();if(exFirst)this.drawPlayer(dt);
-  if(B.bt>0)bubble('Emil: '+B.bub,B.x,B.y-56);
+  if(B.bt>0)bubble('Emil: '+nm(B.bub),B.x,B.y-56);
   if(A.ph==='change')label('Byter tillbehör…',B.x,B.y+54,'#f5c400','#17191b')},
  drawPlayer(dt){drawParts(dt);johan()},
  drawEx(){const B=this.B;ctx.save();ctx.translate(B.x,B.y);
@@ -697,7 +699,7 @@ const LT={init(){this.ph='fill';this.tx=360;this.vx=0;this.fill=0;this.spill=0;t
   for(let i=0;i<3;i++){const x=650+i*72,sg=ctx.createLinearGradient(x,0,x+60,0);sg.addColorStop(0,'#c6cacd');sg.addColorStop(.5,'#f4f6f7');sg.addColorStop(1,'#b3b8bc');ctx.fillStyle=sg;ctx.fillRect(x,40,60,280);ctx.beginPath();ctx.moveTo(x,320);ctx.lineTo(x+60,320);ctx.lineTo(x+36,360);ctx.lineTo(x+24,360);ctx.fill();
    ctx.strokeStyle='#9aa0a4';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+4,320);ctx.lineTo(x+4,490);ctx.moveTo(x+56,320);ctx.lineTo(x+56,490);ctx.moveTo(x+4,360);ctx.lineTo(x+56,420);ctx.moveTo(x+56,360);ctx.lineTo(x+4,420);ctx.stroke()}
   ctx.fillStyle='#9aa0a4';ctx.fillRect(624,8,8,330);for(let y=14;y<330;y+=14)ctx.fillRect(618,y,20,2);
-  ctx.fillStyle='#d3d6d8';ctx.fillRect(330,110,290,190);ctx.fillStyle='rgba(0,0,0,.07)';for(let y=118;y<300;y+=10)ctx.fillRect(330,y,290,1);ctx.fillStyle='#c4c8cb';ctx.fillRect(360,62,150,48);ctx.fillStyle='#2b3a44';ctx.fillRect(380,76,22,22);
+  ctx.fillStyle='#d3d6d8';ctx.fillRect(330,110,290,190);ctx.fillStyle='rgba(0,0,0,.07)';for(let y=118;y<300;y+=10)ctx.fillRect(330,y,290,1);ctx.fillStyle='#c4c8cb';ctx.fillRect(360,62,150,48);ctx.fillStyle='#2b3a44';ctx.fillRect(380,76,22,22);ctx.fillStyle='#f1c39a';ctx.beginPath();ctx.arc(391,90,5,0,7);ctx.fill();ctx.fillStyle='#f4f4ef';ctx.beginPath();ctx.arc(391,88,5.5,Math.PI,0);ctx.fill();label('Ville Vettång',391,62,'#0f7d47','#fff');
   ctx.fillStyle='#fff';ctx.fillRect(410,140,150,38);ctx.fillStyle='#0f7d47';ctx.font='800 16px Barlow';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('TYSSLINGE BETONG',485,160);
   ctx.strokeStyle='#8a9096';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(980,390);ctx.lineTo(870,300);ctx.stroke();
   ctx.fillStyle='#7a7f84';ctx.fillRect(380,296,280,8);
@@ -705,12 +707,12 @@ const LT={init(){this.ph='fill';this.tx=360;this.vx=0;this.fill=0;this.spill=0;t
   sideTruck(this.tx,this.drum);
   if(this.pour){const hx=this.tx+96,y2=Math.abs(cx-hx)<22?350:494;ctx.fillStyle='#8f908b';ctx.beginPath();ctx.moveTo(cx-6,334);ctx.lineTo(cx+6,334);ctx.lineTo(cx+5+Math.sin(G.t*30)*2,y2);ctx.lineTo(cx-5,y2);ctx.fill()}
   else{ctx.strokeStyle='rgba(229,40,30,.6)';ctx.setLineDash([4,6]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,336);ctx.lineTo(cx,480);ctx.stroke();ctx.setLineDash([])}
-  meter(20,20,'Fyllnad',this.fill/100,'#3fd16b');meter(20,62,'Spill',this.spill/30,'#e5482b');label('Johan',this.tx-108,364);drawParts(dt)},
+  meter(20,20,'Fyllnad',this.fill/100,'#3fd16b');meter(20,62,'Spill',this.spill/30,'#e5482b');label(NAME,this.tx-108,364);drawParts(dt)},
  drawDrive(dt){ctx.drawImage(this.map,0,0);const b=this.bar;hazard(b.x,b.y,b.w,b.h);label('Vägarbete',b.x+b.w/2,b.y-10,'#c2361c');
   const d=this.dest;ctx.strokeStyle=`rgba(63,209,107,${.5+.4*Math.sin(G.t*6)})`;ctx.lineWidth=4;ctx.strokeRect(d.x,d.y,d.w,d.h);label('Bygget – lossa här',d.x+d.w/2-40,d.y+d.h+14,'#1f8f45');
   label('Tysslinge Betong',90,600,'#0f7d47','#f5d000');
   for(const c of this.cars){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.h?(c.d>0?0:Math.PI):(c.d>0?Math.PI/2:-Math.PI/2));ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-13,-6,30,17);ctx.fillStyle=c.col;rr(-15,-8,30,16,4);ctx.fill();ctx.fillStyle='#1b2a33';ctx.fillRect(3,-6,6,12);ctx.fillRect(-11,-6,4,12);ctx.restore()}
-  mixTruck(this.v,this.drum);label('Johan',this.v.x,this.v.y-30,'rgba(20,22,24,.75)','#f5c400');
+  mixTruck(this.v,this.drum);label(NAME,this.v.x,this.v.y-30,'rgba(20,22,24,.75)','#f5c400');
   if(this.ph==='unload'){meter(W/2-125,H-54,'Lossar',this.out/100,'#3fd16b')}
   drawParts(dt)},
  hud(){return[this.ph==='fill'?`Fyllnad: ${this.fill|0} % · Spill: ${Math.round(this.spill/30*100)} % av max`:this.ph==='drive'?'Kör till bygget – betongen härdar!':`Lossar: ${Math.min(100,this.out)|0} %`]}};
@@ -761,7 +763,7 @@ const LP={timed:1,init(){pumpBg=pumpBg||mk_pumpBg();this.c0=4;this.c1=28;this.r0
      if(this.f[i]>1.35){this.spillT-=dt;if(this.spillT<=0){this.spillT=2;flash('För mycket betong här – flytta slangen!','#ff8a6a',1.4)}}}
     else{this.sup=Math.max(0,this.sup-dt*2.6);this.spillT-=dt;if(this.spillT<=0){this.spillT=2;flash('Du sprutar betong utanför bjälklaget!','#ff8a6a',1.4)}}}}
   this.tt-=dt;if(this.tt<=0&&this.trucks>0&&!this.mix){this.mix={t:0,d:0};this.trucks--;this.tt=15}
-  if(this.mix){this.mix.t+=dt;if(this.mix.t>1.6&&!this.mix.d){this.mix.d=1;this.sup+=85;beep(500,.1);flash('Ny betongbil vid pumpen! +85','#fff',1.4)}if(this.mix.t>4)this.mix=null}
+  if(this.mix){this.mix.t+=dt;if(this.mix.t>1.6&&!this.mix.d){this.mix.d=1;this.sup+=85;beep(500,.1);flash('Ville Vettång kommer med mer betong! +85','#fff',1.6)}if(this.mix.t>4)this.mix=null}
   let ok=0;for(let r=this.r0;r<this.r1;r++)for(let c=this.c0;c<this.c1;c++)if(!this.isU(c,r)&&this.f[idx(c,r)]>=.85)ok++;this.ok=ok;
   if(ok>=this.n)win('Bjälklaget är gjutet!','Jämnt och fint, och ursparingarna hölls fria.');
   else if(this.sup<=0&&this.trucks===0&&!this.mix)fail('Betongen tog slut – för mycket spill!');
@@ -771,6 +773,7 @@ const LP={timed:1,init(){pumpBg=pumpBg||mk_pumpBg();this.c0=4;this.c1=28;this.r0
   for(let r=this.r0;r<this.r1;r++)for(let c=this.c0;c<this.c1;c++){const v=this.f[idx(c,r)];if(v<=0)continue;ctx.globalAlpha=Math.min(1,v*1.1);ctx.fillStyle=v>1.2?'#a2a39e':'#8e8f8a';ctx.fillRect(c*T,r*T,T,T);ctx.globalAlpha=1;if(v>1.2){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.strokeRect(c*T+4,r*T+4,T-8,T-8)}}
   for(const [a,b,w] of this.urs)label('Ursparing',(a+w/2)*T,b*T-8,'#c2561a');
   if(this.mix){const t=this.mix.t,y=t<1.6?lerp(-90,150,t/1.6):t<2.6?150:lerp(150,-90,(t-2.6)/1.4);mixTruck({x:60,y,a:-Math.PI/2},G.t*3)}
+  person({x:62,y:548,fx:.8,fy:-.4,walk:0,moving:false,vest:'#ff8c1a',helmet:'#f4f4ef',beard:'#3a2a1c',name:'Johnny Vettång',nameCol:'#fff'});
   drawParts(dt);johan();
   const p0x=60,p0y=282,p3x=P.x,p3y=P.y-74,dx=p3x-p0x,dy=p3y-p0y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
   const p1x=p0x+dx*.38+nx*50,p1y=p0y+dy*.38+ny*50,p2x=p0x+dx*.72-nx*24,p2y=p0y+dy*.72-ny*24;
@@ -794,7 +797,7 @@ function mkBoxBg(){return mk(W,H,g=>{g.drawImage(yard,0,0);
  ['#d92b2b','#ffffff','#1d5fb8'].forEach((c,k)=>{g.strokeStyle=c;g.lineWidth=3;g.strokeRect(300+3+k*5,190+3+k*5,400-6-k*10,360-6-k*10)});
  [['#d92b2b',300,190],['#1d5fb8',700,190],['#d92b2b',300,550],['#1d5fb8',700,550]].forEach(([c,x,y])=>{g.fillStyle=c;g.fillRect(x-8,y-8,16,16)})})}
 const fans=[[262,250,'#c9f227'],[262,430,'#ff8c1a'],[742,270,'#c9f227'],[742,350,'#ff5a3a'],[430,590,'#f5c400'],[580,590,'#c9f227']];
-const chants=['Kör Johan!','Petri! Petri!','Upp med garden!','Sortera rätt nästa gång!','Haha!','Gotlandskraft!'];
+const chants=['Kör {N}!','Petri! Petri!','Upp med garden!','Sortera rätt nästa gång!','Haha!','Gotlandskraft!'];
 const LX={init(){this.bg=this.bg||mkBoxBg();P.x=420;P.y=440;P.fx=1;P.fy=-.3;P.tool='box';P.punch=0;this.cd=0;this.hp=100;this.inv=0;
   this.p={x:590,y:330,fx:-1,fy:0,walk:0,moving:false,hp:100,st:'move',t:0,dur:1.2,pt:0};obst=[];bounds={x0:330,y0:226,x1:670,y1:526};G.time=75;this.ch={t:2,i:-1,txt:''}},
  update(dt){const p=this.p;P.punch=Math.max(0,P.punch-dt);this.cd-=dt;this.inv-=dt;movePlayer(dt,P.punch>0?.4:1.08);G.time-=dt;
@@ -824,9 +827,9 @@ const LX={init(){this.bg=this.bg||mkBoxBg();P.x=420;P.y=440;P.fx=1;P.fy=-.3;P.to
   if(p.y<P.y){dp();johan()}else{johan();dp()}
   if(p.st==='rest')label('Öppen!',p.x,p.y-80,'#1f8f45');
   drawParts(dt);
-  for(const [nm,hp,x,col] of [['Johan',this.hp,16,'#c9f227'],['Petri',p.hp,W-316,'#1d5fb8']]){ctx.fillStyle='rgba(20,22,24,.85)';rr(x,72,300,30,8);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 14px Barlow';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(nm,x+10,87);ctx.fillStyle='#3a3e42';ctx.fillRect(x+70,80,220,14);ctx.fillStyle=col;ctx.fillRect(x+70,80,220*clamp(hp,0,100)/100,14)}
-  if(this.ch.i>=0&&this.ch.t>1){const f=fans[this.ch.i];bubble(this.ch.txt,f[0],f[1]-58)}},
- hud(){return[`Johan ${Math.max(0,this.hp)} – Petri ${Math.max(0,this.p.hp)}`]}};
+  for(const [nm,hp,x,col] of [[NAME,this.hp,16,'#c9f227'],['Petri',p.hp,W-316,'#1d5fb8']]){ctx.fillStyle='rgba(20,22,24,.85)';rr(x,72,300,30,8);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 14px Barlow';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(nm,x+10,87);ctx.fillStyle='#3a3e42';ctx.fillRect(x+70,80,220,14);ctx.fillStyle=col;ctx.fillRect(x+70,80,220*clamp(hp,0,100)/100,14)}
+  if(this.ch.i>=0&&this.ch.t>1){const f=fans[this.ch.i];bubble(nm(this.ch.txt),f[0],f[1]-58)}},
+ hud(){return[`${NAME} ${Math.max(0,this.hp)} – Petri ${Math.max(0,this.p.hp)}`]}};
 
 /* ================= FLER BANOR ================= */
 const grass=mk(W,H,g=>{g.fillStyle='#6f8f4a';g.fillRect(0,0,W,H);speck(g,W,H,6000,['#648442','#7a9a52','#5c7a3c','#86a65c'],1,3)});
@@ -860,7 +863,7 @@ const LD={timed:1,init(){this.t=new Uint8Array(COLS*ROWS);this.pg=new Float32Arr
    else{ctx.fillStyle='rgba(140,100,60,.35)';ctx.fillRect(x,y,T,T);if(this.pg[idx(c,r)]>0){ctx.fillStyle=`rgba(62,44,30,${this.pg[idx(c,r)]})`;ctx.fillRect(x,y,T,T)}ctx.strokeStyle='#ff7a12';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(x+2,y+2,T-4,T-4);ctx.setLineDash([])}}
   for(const k of this.cables){const x1=k.v?k.at*T+16:k.a*T,y1=k.v?k.a*T:k.at*T+16,x2=k.v?x1:k.b*T+T,y2=k.v?k.b*T+T:y1;ctx.strokeStyle=k.col;ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);signPlate(x1+(k.v?0:-4),y1-12,k.n.toUpperCase(),k.col,'#fff')}
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const t=this.t[idx(c,r)];if(t===3||t===4){const k=this.cables[this.cab[idx(c,r)]],x=c*T,y=r*T;if(t===4){ctx.strokeStyle=k.col;ctx.lineWidth=6;ctx.beginPath();if(k.v){ctx.moveTo(x+16,y);ctx.lineTo(x+16,y+T)}else{ctx.moveTo(x,y+16);ctx.lineTo(x+T,y+16)}ctx.stroke()}else{ctx.fillStyle='rgba(229,40,30,.3)';ctx.fillRect(x,y,T,T)}}}
-  exc(this.v,56,K.act&&!blockAct);label('Johan',this.v.x,this.v.y-38,'rgba(20,22,24,.75)','#f5c400');drawParts(dt);
+  exc(this.v,56,K.act&&!blockAct);label(NAME,this.v.x,this.v.y-38,'rgba(20,22,24,.75)','#f5c400');drawParts(dt);
   if(this.near)bubble(`${TOUCH?'SPADE':'E'}: handschakta vid kabeln`,this.near[0]*T+16,this.near[1]*T-6)},
  hud(){return[`Kvar att gräva: ${this.left} rutor`]}};
 
@@ -884,7 +887,7 @@ const LR={timed:1,init(){this.c0=3;this.c1=27;this.r0=3;this.r1=18;this.p=new Ui
   const v=this.v,vib=K.act&&!blockAct,j=vib?(R()-.5)*2:0;ctx.save();ctx.translate(v.x+j,v.y+j);ctx.rotate(v.a);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-34,-22,72,48);
   ctx.fillStyle='#1d1f22';ctx.fillRect(-30,-24,16,8);ctx.fillRect(-30,16,16,8);ctx.fillStyle='#f2b705';ctx.fillRect(-36,-18,40,36);ctx.fillStyle='#27323a';ctx.fillRect(-22,-12,16,24);if(tegDark)ctx.drawImage(tegDark,-36,-8,14,8);
   ctx.fillStyle='#f2b705';ctx.fillRect(4,-26,10,52);ctx.fillStyle='#9aa0a4';ctx.fillRect(14,-28,22,56);ctx.fillStyle='rgba(0,0,0,.2)';for(let k=-26;k<28;k+=6)ctx.fillRect(14,k,22,2);ctx.restore();
-  label('Johan',v.x,v.y-36,'rgba(20,22,24,.75)','#f5c400');if(vib)label('Vibration på',v.x,v.y+38,'#c2561a');drawParts(dt)},
+  label(NAME,v.x,v.y-36,'rgba(20,22,24,.75)','#f5c400');if(vib)label('Vibration på',v.x,v.y+38,'#c2561a');drawParts(dt)},
  hud(){return[`Packat: ${Math.floor(this.ok/this.n*100)} % (mål 95 %) · Brunnsmiss: ${this.str}/3`]}};
 
 /* ---------- ÅTERBRUK – TYSSLINGE RIV ---------- */
@@ -945,7 +948,7 @@ const LL={timed:1,init(){this.map=mkTown(this);this.fac={x:888,y:500,w:72,h:62};
   const f=this.fac,pulse=.5+.4*Math.sin(G.t*6);ctx.strokeStyle=this.has?`rgba(63,209,107,${pulse})`:'rgba(255,255,255,.35)';ctx.lineWidth=4;ctx.strokeRect(f.x,f.y,f.w,f.h);label('Sorteringsanläggningen',f.x+f.w/2-56,f.y-12,'#0f7d47','#f5d000');
   const job=this.jobs[this.j];if(job&&!this.has){contTop(job.x+4,job.y+10,job.w-8,job.h-20,1);ctx.strokeStyle=`rgba(245,196,0,${pulse})`;ctx.lineWidth=4;ctx.strokeRect(job.x-4,job.y-4,job.w+8,job.h+8);label('Hämta här',job.x+job.w/2,job.y-14,'#f5c400','#17191b')}
   for(const c of this.cars){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.h?(c.d>0?0:Math.PI):(c.d>0?Math.PI/2:-Math.PI/2));ctx.fillStyle=c.col;rr(-15,-8,30,16,4);ctx.fill();ctx.fillStyle='#1b2a33';ctx.fillRect(3,-6,6,12);ctx.fillRect(-11,-6,4,12);ctx.restore()}
-  const v=this.v;ctx.save();ctx.translate(v.x,v.y);ctx.rotate(v.a);ctx.scale(.62,.62);truckTop(0,0,1,'tys',this.has?()=>contTop(-58,-17,82,34,1):null);ctx.restore();label('Johan',v.x,v.y-30,'rgba(20,22,24,.75)','#f5c400');
+  const v=this.v;ctx.save();ctx.translate(v.x,v.y);ctx.rotate(v.a);ctx.scale(.62,.62);truckTop(0,0,1,'tys',this.has?()=>contTop(-58,-17,82,34,1):null);ctx.restore();label(NAME,v.x,v.y-30,'rgba(20,22,24,.75)','#f5c400');
   const tg=this.has?f:job;if(tg){const a=Math.atan2(tg.y+tg.h/2-v.y,tg.x+tg.w/2-v.x);ctx.save();ctx.translate(v.x+Math.cos(a)*44,v.y+Math.sin(a)*44);ctx.rotate(a);ctx.fillStyle='#f5c400';ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-6,-7);ctx.lineTo(-6,7);ctx.fill();ctx.restore()}
   drawParts(dt)},
  hud(){return[`Containrar: ${this.j}/3 · ${this.has?'Kör till anläggningen':'Hämta containern'}`]}};
@@ -1007,30 +1010,30 @@ const LG={timed:1,init(){shopBg=shopBg||mk_shopBg();const cx=480,cy=360,s=2.6,pt
 L1.timed=L2.timed=L3.timed=1;
 const LV=[null,L1,L2,L3,LD,LR,LS,LK,LA,LM,LL,LW,LG,LT,LP,LB,LX,LZ],BOSS=15,BOX=16,PEN=17,TRUCK=13;
 const INFO=[null,
- {n:'Etapp 1',s:'Blås rent',t:'Blås rent berget',bg:'h2',g:'Blås bort löst material',p:['Berget ska vara rent innan markduken kan läggas. Håll {A} för att blåsa med tryckluftslansen åt det håll Johan tittar.','Mål: <b>92 % rent</b> på 100 sekunder.']},
+ {n:'Etapp 1',s:'Blås rent',t:'Blås rent berget',bg:'h2',g:'Blås bort löst material',p:['Berget ska vara rent innan markduken kan läggas. Håll {A} för att blåsa med tryckluftslansen åt det håll {N} tittar.','Mål: <b>92 % rent</b> på 100 sekunder.']},
  {n:'Etapp 2',s:'Markduk',t:'Lägg ut markduk',bg:'h2',g:'Täck den gula ytan med duk',p:['Gå för att rulla ut duken, två rutor bred. En rulle räcker 60 rutor – hämta ny vid <b>pallen</b> nere till vänster.','Var 14:e sekund kommer en <b>vindby</b>. Lägg sten med {A} – varje sten håller duken inom 3 rutor. Rödtonad duk är otyngd.']},
  {n:'Etapp 3',s:'Laser',t:'Laser & plushöjd',bg:'h1',g:'Alla punkter inom ±10 mm',p:['Gå till varje mätpunkt och tryck {A} för att läsa av lasern. Ligger gruset fel – håll {A} för att kratta bort eller fylla på tills det är inom ±10 mm.','Se upp för <b>hjullastaren</b>: den kostar dig tid och kör sönder färdiga punkter.']},
- {n:'Etapp 4',s:'Kabeldike',t:'Kabeldiket',bg:null,g:'Schakta utan att gräva av kablarna',p:['Johan schaktar ett kabeldike med grävmaskinen. Håll {A} för att gräva inom den orange markeringen.','Där kablarna korsar diket får du <b>aldrig</b> gräva med maskin – kör fram och tryck {S} för att handschakta. Gräver du av en kabel får du börja om.']},
+ {n:'Etapp 4',s:'Kabeldike',t:'Kabeldiket',bg:null,g:'Schakta utan att gräva av kablarna',p:['{N} schaktar ett kabeldike med grävmaskinen. Håll {A} för att gräva inom den orange markeringen.','Där kablarna korsar diket får du <b>aldrig</b> gräva med maskin – kör fram och tryck {S} för att handschakta. Gräver du av en kabel får du börja om.']},
  {n:'Etapp 5',s:'Packa',t:'Packa bärlagret',bg:null,g:'Tre överfarter med vibration',p:['Kör välten över hela bärlagret. Håll {A} för vibration – bara överfarter med vibration räknas. Varje ruta behöver <b>tre överfarter</b> (mörkare = mer packat).','Vibrera inte över <b>brunnslocken</b>, då spricker de. Mål: 95 % packat.']},
- {n:'Etapp 6',s:'Hjullastare',t:'Sortera med hjullastaren',bg:null,guide:1,g:'Rätt massor i rätt container',p:['På återvinningen är det <b>Mackan</b> som bestämmer – han håller koll på att allt hamnar rätt. Johan kör hjullastaren. Lasta en hög med {A} och töm den i rätt container enligt Tysslinge Bolagens sorteringsguide. Fulla containrar hämtas av <b>Tysslinge Åkeri</b>.','<b>Var extra försiktig:</b> misstänkt farligt avfall får aldrig lastas med maskin – kör fram och tryck {F} för att spärra av. Felhanterar du farligt avfall blir det boxning mot <b>Petri</b> vid trekanten. Tre felsorteringar = börja om.']},
+ {n:'Etapp 6',s:'Hjullastare',t:'Sortera med hjullastaren',bg:null,guide:1,g:'Rätt massor i rätt container',p:['På återvinningen är det <b>Mackan</b> som bestämmer – han håller koll på att allt hamnar rätt. {N} kör hjullastaren. Lasta en hög med {A} och töm den i rätt container enligt Tysslinge Bolagens sorteringsguide. Fulla containrar hämtas av <b>Tysslinge Åkeri</b>.','<b>Var extra försiktig:</b> misstänkt farligt avfall får aldrig lastas med maskin – kör fram och tryck {F} för att spärra av. Felhanterar du farligt avfall blir det boxning mot <b>Petri</b> vid trekanten. Tre felsorteringar = börja om.']},
  {n:'Etapp 7',s:'Säckar',t:'Säcksortering – BOBCON',bg:null,guide:1,g:'Rätt avfall i rätt säck',p:['Bär avfallet från rivningshögen till rätt säck med {A}. <b>BOBCON</b> hämtar fulla säckar. Farligt avfall i den blå FA-säcken, lysrör i lysrörssäcken och vitvaror på vitvaruplatsen.','Misstänkt asbest eller PCB får du inte ta i – tryck {F} för att spärra av. Fel med farligt avfall = boxning mot <b>Petri</b>.']},
  {n:'Etapp 8',s:'Återbruk',t:'Återbruk – Tysslinge Riv',bg:null,guide:1,g:'Rädda det återbrukbara',p:['Rivningsmaskinen äter sig genom huset från höger. Bär det som går att återbruka – dörrar, fönster, tegel, radiatorer – till <b>ÅTERBRUK</b>-containern med {A}. Skräp lämnar du.','Misstänkt asbest ska spärras av med {F} innan maskinen når fram. Mål: rädda minst <b>8 av 10</b>.']},
  {n:'Etapp 9',s:'Material',t:'Materialförsäljning',bg:null,g:'Fyll säckar till kunderna',p:['Kunderna väntar vid sina släp längst ner. Ta material ur rätt fack med hjullastaren ({A}), töm i en tom säck vid säckstället, lyft säcken och lasta den på kundens släp.','Fel material eller för lång väntan ger en prick. Tre prickar = börja om. Mål: <b>6 nöjda kunder</b>.']},
  {n:'Etapp 10',s:'Lastväxlare',t:'Lastväxlaren – Tysslinge Åkeri',bg:null,g:'Hämta tre containrar',p:['Kör Tysslinge Åkeris lastväxlare till den gula markeringen och tryck {A} för att ta containern på kroken. Kör den till sorteringsanläggningen nere till höger och tryck {A} igen.','Undvik trafiken och vägarbetet – krockar kostar tid. Den gula pilen visar vägen.']},
  {n:'Etapp 11',s:'Snöröjning',t:'Snöröjning vid kontoren',bg:null,g:'Ploga gården',p:['Det har snöat på gården framför kontoren där TEGAB, Tysslinge Riv, BOBCON, Tysslinge Betong och administrationen sitter. <b>Tobbe</b> kör hjullastaren med plogbladet – styr honom och håll {A} för att sänka bladet.','När bladet är fullt trycker du snön till <b>snöupplaget</b> nere till höger. Akta de parkerade bilarna. Mål: 90 % plogat.']},
  {n:'Etapp 12',s:'Verkstaden',t:'Verkstaden',bg:null,g:'Serva hjullastaren',p:['I verkstaden ska hjullastaren servas före skiftet. Gå till varje punkt och håll {A}: <b>gula</b> smörjpunkter, <b>blå</b> däck och <b>brun</b> motorolja.','Akta oljespillet på golvet och trucken som kör runt.','Och akta dig för fordonsansvarige <b>Fredrik</b> – strular du till det blir det sten, sax och påse mot honom, och misslyckas du hugger han handen av dig.']},
- {n:'Etapp 13',s:'Betongbil',t:'Betongbilen',bg:null,g:'Fyll, kör och lossa i tid',p:['På <b>Tysslinge Betong</b> fyller du bilen: kör fram och tillbaka (←→) så att tratten hamnar under rännan och håll {A} för att fylla. Rännan svajar – spill inte utanför!','Sedan har du bråttom till bygget innan betongen härdar. Undvik trafiken och vägarbetet. Hinner du inte lossa blir straffet att <b>bila bort betongen</b> ur trumman.']},
- {n:'Etapp 14',s:'Betongpump',t:'Betongpumpen',bg:null,g:'Gjut filigranbjälklaget',p:['Den emissionsfria eldrivna pumpbilen når upp över bjälklaget. Johan styr ändslangen: håll {A} för att gjuta där han tittar. Fyll hela bjälklaget jämnt.','Gjut inte i de orange <b>ursparingarna</b> och slösa inte betong – betongbilarna har begränsat med last.']},
- {n:'Etapp 15 · Slutboss',s:'Boss: Emil',t:'Emil Estmar i CAT 352',bg:'h1',g:'Ta dig förbi Emil till boden',p:['Hasopor-hallen. Gå <b>bara på packad yta</b> (mörk och slät). Kliver Johan på opackat skumglas sjunker han – och du får börja om etappen.','Håll {A} för att köra vibroplattan och packa rutan framför dig. Emil lossar ytan med <b>planeringsskopan</b> och <b>planeringsbalken</b> – röd markering betyder att han slår till. Larvbanden packar där han kör.']},
+ {n:'Etapp 13',s:'Betongbil',t:'Betongbilen',bg:null,g:'Fyll, kör och lossa i tid',p:['På <b>Tysslinge Betong</b> lastar <b>Ville Vettång</b> ut betongen och du fyller bilen: kör fram och tillbaka (←→) så att tratten hamnar under rännan och håll {A} för att fylla. Rännan svajar – spill inte utanför!','Sedan har du bråttom till bygget innan betongen härdar. Undvik trafiken och vägarbetet. Hinner du inte lossa blir straffet att <b>bila bort betongen</b> ur trumman.']},
+ {n:'Etapp 14',s:'Betongpump',t:'Betongpumpen',bg:null,g:'Gjut filigranbjälklaget',p:['<b>Johnny Vettång</b> från Tysslinge Betong kör den emissionsfria eldrivna pumpbilen, som når upp över bjälklaget. {N} styr ändslangen: håll {A} för att gjuta där han tittar. Fyll hela bjälklaget jämnt.','Gjut inte i de orange <b>ursparingarna</b> och slösa inte betong – betongbilarna har begränsat med last.']},
+ {n:'Etapp 15 · Slutboss',s:'Boss: Emil',t:'Emil Estmar i CAT 352',bg:'h1',g:'Ta dig förbi Emil till boden',p:['Hasopor-hallen. Gå <b>bara på packad yta</b> (mörk och slät). Kliver {N} på opackat skumglas sjunker han – och du får börja om etappen.','Håll {A} för att köra vibroplattan och packa rutan framför dig. Emil lossar ytan med <b>planeringsskopan</b> och <b>planeringsbalken</b> – röd markering betyder att han slår till. Larvbanden packar där han kör.']},
  {n:'Bonus',s:'Boxning: Petri',t:'Boxning mot Petri',bg:null,g:'Vinn matchen vid trekanten',p:['Uppe vid trekanten på gården vid Nynäsvägen väntar <b>Petri</b>. Tryck {A} för att slå och kliv åt sidan när han laddar ett slag (han lyser rött).','Slå när han är <b>öppen</b> efter sitt slag – då tar det mest. Mot garden biter slagen dåligt.']},
  {n:'Straff',s:'Bila trumman',t:'Bila bort betongen',bg:null,g:'Rensa trumman från härdad betong',p:['Betongen hann härda i trumman. Kliv in med bilhammaren och håll {A} mot den härdade betongen tills trumman är ren.','Hinner du inte på 70 sekunder får du börja om straffet.']}];
-const tx=s=>s.replace(/\{A\}/g,TOUCH?'<b>VERKTYG</b>-knappen':'<b>mellanslag</b>').replace(/\{F\}/g,TOUCH?'den röda <b>⚠ FA</b>-knappen':'<b>E</b>').replace(/\{S\}/g,TOUCH?'den röda <b>SPADE</b>-knappen':'<b>E</b>');
+const tx=s=>s.replace(/\{A\}/g,TOUCH?'<b>VERKTYG</b>-knappen':'<b>mellanslag</b>').replace(/\{F\}/g,TOUCH?'den röda <b>⚠ FA</b>-knappen':'<b>E</b>').replace(/\{S\}/g,TOUCH?'den röda <b>SPADE</b>-knappen':'<b>E</b>').replace(/\{N\}/g,NAME);
 function drawPortrait(){const c=$('pc');if(!c)return;const g=c.getContext('2d'),old=ctx,ou=UI;ctx=g;UI=1;g.clearRect(0,0,c.width,c.height);g.save();g.translate(80,196);g.scale(3.6,3.6);
  person({x:0,y:0,fx:0,fy:-1,walk:0,moving:false,vest:'#c9f227',helmet:'#ff7a12',logo:true});g.restore();ctx=old;UI=ou}
 function guide(back){const was=G.state==='play';if(was)G.state='pause';
  show({bg:null,k:'Tysslinge Bolagen',t:'Sorteringsguide',html:'<img class="guide" src="img/guide.png" alt="Sorteringsguide: fraktioner, vad de får innehålla och vad man ska observera">',b:was?'Fortsätt spela':'Tillbaka',go:()=>{if(back)back();else if(was){hide();G.state='play'}else menu()}})}
 $('gbtn').onclick=()=>{audio();guide(G.state==='intro'?()=>intro(G.lvl):null)};
-let save={lvl:1,retries:0};try{save=Object.assign(save,JSON.parse(localStorage.getItem('markgubben-spar')||'{}'))}catch(e){}
+let save={name:NAME,lvl:1,retries:0};try{save=Object.assign(save,JSON.parse(localStorage.getItem('markgubben-spar')||'{}'))}catch(e){}
 function saveGame(){try{localStorage.setItem('markgubben-spar',JSON.stringify(save))}catch(e){}}
 let toastT=0;function toast(m,ms){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},ms||6000)}
 $('toast').onclick=()=>{$('toast').hidden=true};
@@ -1045,11 +1048,15 @@ function exitFull(){setFull(false);if(isFS())try{(document.exitFullscreen||docum
 $('fs').onclick=()=>{audio();document.body.classList.contains('full')?exitFull():enterFull(false)};
 for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(!isFS()&&apiFS){apiFS=false;setFull(false)}});
 if(STANDALONE){setFull(true);$('fs').hidden=true}
+function askName(next){show({bg:'h1',top:'<div class="logo"><img src="img/tysslinge.png" alt="Tysslinge Bolagen"></div>',k:'Ny markgubbe',t:'Vad heter din markgubbe?',p:['Namnet syns ovanför gubben och i spelet. Lämnar du fältet tomt heter han Markgubben.'],
+  html:`<input id="nmin" class="nm" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Skriv ett namn" aria-label="Gubbens namn" value="${NAME==='Markgubben'?'':NAME}">`,b:'Kör!',go:()=>{NAME=cleanName($('nmin').value)||'Markgubben';save.name=NAME;saveGame();next()}});
+ setTimeout(()=>{const i=$('nmin');if(i){i.focus({preventScroll:true});i.select()}},60)}
 function play(n,ret){if(TOUCH&&!STANDALONE)enterFull(true);G.retries=ret;intro(n)}
 function menu(){G.state='menu';loop(gBlow,0);loop(gVib,0);document.body.classList.remove('fa');$('hl').textContent='Markgubbens äventyr';$('hg').textContent='';$('hp').textContent='';$('ht').textContent='';
- show({bg:'h1',top:'<div class="logo"><img src="img/tysslinge.png" alt="Tysslinge Bolagen"></div>',portrait:1,k:'Ett spel om markgubben som är släkt med Kung Keno på Fårö som försöker ta sig igenom Tysslingebolagens fartfyllda vardag utan att stuka foten',kc:'keep',t:'Markgubbens äventyr',p:['Blås rent berg, schakta, packa, sortera massor, rädda material för återbruk, kör lastväxlare och betong med <b>Wille Wetonn</b> och <b>Chonni-Betång</b> – och ta dig sedan förbi <b>Chefernas Chef Emil</b> i sin överdimensionerade grävmaskin. Sköter du dig inte blir det en fight med <b>Petri</b> på BOBCON.'],
-  btns:`<button class="btn" id="go">${save.lvl>1?'Fortsätt där du slutade':'Starta spelet'}</button>`+(save.lvl>1?`<button class="btn alt sm" id="rs">Börja om från början</button>`:'')+`<button class="btn alt sm" id="gd">Sorteringsguide</button>`,gback:menu,go:()=>play(clamp(save.lvl|0,1,BOSS),save.retries|0)});
- const rs=$('rs');if(rs)rs.onclick=()=>{audio();show({bg:'h1',k:'Börja om',t:'Vill du börja om från början?',p:['Ditt sparade spel försvinner och du startar från första etappen.'],btns:`<button class="btn" id="go">Ja, börja om</button><button class="btn alt" id="no">Avbryt</button>`,go:()=>{save={lvl:1,retries:0};saveGame();play(1,0)}});$('no').onclick=()=>{audio();menu()}}}
+ show({bg:'h1',top:'<div class="logo"><img src="img/tysslinge.png" alt="Tysslinge Bolagen"></div>',portrait:1,k:'Ett spel om markgubben som är släkt med Kung Keno på Fårö som försöker ta sig igenom Tysslingebolagens fartfyllda vardag utan att stuka foten',kc:'keep',t:'Markgubbens äventyr',p:['Blås rent berg, schakta, packa, sortera massor, rädda material för återbruk, kör lastväxlare och betong med <b>Ville Vettång</b> och <b>Johnny Vettång</b> från Tysslinge Betong – och ta dig sedan förbi <b>Chefernas Chef Emil</b> i sin överdimensionerade grävmaskin. Sköter du dig inte blir det en fight med <b>Petri</b> på BOBCON.'],
+  btns:`<button class="btn" id="go">${save.lvl>1?'Fortsätt som '+NAME:'Starta spelet'}</button>`+(save.lvl>1?`<button class="btn alt sm" id="rs">Börja om från början</button>`:'')+`<button class="btn alt sm" id="bn">Byt namn</button><button class="btn alt sm" id="gd">Sorteringsguide</button>`,gback:menu,go:()=>{if(save.lvl>1)play(clamp(save.lvl|0,1,BOSS),save.retries|0);else askName(()=>play(1,0))}});
+ $('bn').onclick=()=>{audio();askName(menu)};
+ const rs=$('rs');if(rs)rs.onclick=()=>{audio();show({bg:'h1',k:'Börja om',t:'Vill du börja om från början?',p:['Ditt sparade spel försvinner och du startar från första etappen.'],btns:`<button class="btn" id="go">Ja, börja om</button><button class="btn alt" id="no">Avbryt</button>`,go:()=>{save={name:NAME,lvl:1,retries:0};saveGame();askName(()=>play(1,0))}});$('no').onclick=()=>{audio();menu()}}}
 function intro(n){G.lvl=n;G.state='intro';if(n<=BOSS){save.lvl=n;save.retries=G.retries;saveGame()}const I=INFO[n];$('hl').textContent=I.n;$('hg').textContent=I.g;$('hp').textContent='';$('ht').textContent='';hudCache='';prep(n);
  document.body.classList.toggle('fa',[4,6,7,8].includes(n));$('fa').textContent=n===4?'SPADE':'⚠ FA';
  show({bg:I.bg,k:I.n,t:I.t,p:I.p,btns:`<button class="btn" id="go">Kör!</button>`+(I.guide?`<button class="btn alt" id="gd">Sorteringsguide</button>`:''),gback:()=>intro(n),go:start})}
@@ -1062,7 +1069,7 @@ const TO_TXT={emil:['Emil ringer…','Emil ringer och frågar hur det går. Det 
  fredrik:['Fredrik tar din bil!','Fredrik, som är fordonsansvarig, tar din bil för att du inte klarar ditt jobb. Försök igen.'],
  fredda:['In i bagageluckan!','Fredda kastar in dig i bagageluckan och lämnar av dig i Älta. Ta dig tillbaka och försök igen.'],
  sluss:['Fast i saneringsslussen!','Du fastnar i en saneringssluss och måste vänta en minut innan du kan fortsätta.',60],
- johnny:['Ståplats i Nybroviken','Johnny gjuter fast dina fötter i ett fundament och det blir en ståplats i Nybroviken. Försök igen.']};
+ johnny:['Ståplats i Nybroviken','Johnny Vettång gjuter fast dina fötter i ett fundament och det blir en ståplats i Nybroviken. Försök igen.']};
 const TO_LVL={1:'emil',2:'emil',3:'emil',4:'fredrik',5:'fredrik',6:'fredda',7:'sluss',8:'sluss',9:'fredda',10:'fredrik',11:'fredrik',12:'fredrik',14:'johnny',17:'johnny'};
 let slussT=0;
 function timeUp(){const n=G.lvl,m=TO_TXT[TO_LVL[n]||'emil'];G.state='over';G.retries++;stopLoops();beep(140,.5,'sawtooth',.06);clearInterval(slussT);
@@ -1072,8 +1079,8 @@ function timeUp(){const n=G.lvl,m=TO_TXT[TO_LVL[n]||'emil'];G.state='over';G.ret
   slussT=setInterval(()=>{const b=$('slussgo');if(!b){clearInterval(slussT);return}left--;if(left<=0){clearInterval(slussT);b.disabled=false;b.textContent='Fortsätt';b.focus({preventScroll:true})}else b.textContent=`Slussen öppnas om ${left} s`},1000)}
  else show({bg:INFO[n].bg,k:'Tiden tog slut!',t:m[0],p:[m[1]],b:'Försök igen',go:retry})}
 function skipLvl(){const n=G.lvl;if(G.state==='menu'||!n)return;clearInterval(slussT);stopLoops();toast('Avsnittet hoppades över',2000);
- if(n<BOSS){save={lvl:n+1,retries:G.retries};saveGame();intro(n+1)}
- else if(n===BOSS){G.state='play';win('Johan tog sig förbi Emil!','',true)}
+ if(n<BOSS){save={name:NAME,lvl:n+1,retries:G.retries};saveGame();intro(n+1)}
+ else if(n===BOSS){G.state='play';win(NAME+' tog sig förbi Emil!','',true)}
  else if(n===BOX){G.state='play';boxEnd(true)}
  else{const back=G.retLvl||TRUCK;G.retLvl=0;intro(back)}}
 {let lp=0;const h=$('hl'),stop=()=>clearTimeout(lp);h.addEventListener('pointerdown',()=>{stop();lp=setTimeout(skipLvl,1500)});for(const ev of ['pointerup','pointerleave','pointercancel'])h.addEventListener(ev,stop);h.addEventListener('contextmenu',e=>e.preventDefault())}
@@ -1082,10 +1089,10 @@ function faFail(why){G.state='over';G.retLvl=G.lvl;G.retries++;stopLoops();beep(
 function hardFail(){G.state='over';G.retLvl=G.lvl;G.retries++;stopLoops();beep(110,.6,'sawtooth',.08);
  show({bg:null,k:'För sent!',t:'Betongen härdade i trumman',p:['Du hann inte lossa i tid. Straffet: in i trumman och <b>bila bort</b> den härdade betongen.'],b:'Hämta bilhammaren',go:()=>intro(PEN)})}
 function boxEnd(won){G.state='over';stopLoops();const back=G.retLvl;
- if(won){markDone(BOX);beep(784,.12);setTimeout(()=>beep(1046,.25),130);show({bg:null,k:'Vinst!',t:'Petri ger sig!',p:['"Okej, okej! Men nu sorterar du enligt guiden, Johan."',back?'Nu får du göra om banan.':'Snyggt boxat.'],b:back?'Tillbaka till banan':'Till menyn',go:()=>{G.retLvl=0;back?intro(back):menu()}})}
- else{G.retries++;beep(120,.6,'sawtooth',.07);show({bg:null,k:'K.O.',t:'Petri vann matchen',p:['"Läs sorteringsguiden, Johan!" Upp på benen och försök igen.'],b:'Ny match',go:()=>{prep(BOX);start()}})}}
-function win(t,txt,boss){G.state='over';stopLoops();markDone(G.lvl);const n=G.lvl;if(boss)save={lvl:1,retries:0};else if(n<BOSS)save={lvl:n+1,retries:G.retries};saveGame();beep(784,.12,'square',.06);setTimeout(()=>beep(1046,.25,'square',.06),130);
- if(boss)show({bg:'h1',top:'<div class="logo"><img src="img/tysslinge.png" alt="Tysslinge Bolagen"></div>',k:'Bygget klart!',t,p:[`Johan smet förbi CAT 352:an och hann till fikat. Bossen tog ${Math.round(G.time)} s.`,`Omstarter under spelet: <b>${G.retries}</b>. Emil bjuder på kanelbullar och VD <b>Tobbe</b> kommer förbi och tackar för en kanoninsats.`],btns:`<button class="btn" id="go">Spela igen</button>`,go:()=>{G.retries=0;menu()}});
+ if(won){markDone(BOX);beep(784,.12);setTimeout(()=>beep(1046,.25),130);show({bg:null,k:'Vinst!',t:'Petri ger sig!',p:['"Okej, okej! Men nu sorterar du enligt guiden, {N}."',back?'Nu får du göra om banan.':'Snyggt boxat.'],b:back?'Tillbaka till banan':'Till menyn',go:()=>{G.retLvl=0;back?intro(back):menu()}})}
+ else{G.retries++;beep(120,.6,'sawtooth',.07);show({bg:null,k:'K.O.',t:'Petri vann matchen',p:['"Läs sorteringsguiden, {N}!" Upp på benen och försök igen.'],b:'Ny match',go:()=>{prep(BOX);start()}})}}
+function win(t,txt,boss){G.state='over';stopLoops();markDone(G.lvl);const n=G.lvl;if(boss)save={name:NAME,lvl:1,retries:0};else if(n<BOSS)save={name:NAME,lvl:n+1,retries:G.retries};saveGame();beep(784,.12,'square',.06);setTimeout(()=>beep(1046,.25,'square',.06),130);
+ if(boss)show({bg:'h1',top:'<div class="logo"><img src="img/tysslinge.png" alt="Tysslinge Bolagen"></div>',k:'Bygget klart!',t,p:[`${NAME} smet förbi CAT 352:an och hann till fikat. Bossen tog ${Math.round(G.time)} s.`,`Omstarter under spelet: <b>${G.retries}</b>. Emil bjuder på kanelbullar och VD <b>Tobbe</b> kommer förbi och tackar för en kanoninsats.`],btns:`<button class="btn" id="go">Spela igen</button>`,go:()=>{G.retries=0;menu()}});
  else show({bg:INFO[n].bg,k:INFO[n].n+' klar',t,p:[txt+(LV[n].timed&&G.time>0?` Tid kvar: ${Math.ceil(G.time)} s.`:'')],b:n+1===BOSS?'Till slutbossen':'Nästa etapp',go:()=>intro(n+1)})}
 $('menu').onclick=menu;
 

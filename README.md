@@ -12,7 +12,9 @@ Aktivera GitHub Pages för repot: **Settings → Pages → Build and deployment 
 - **Android:** spelet går i helskärm när du trycker *Starta*. Håll telefonen liggande.
 - **iPhone/iPad:** öppna adressen i Safari, tryck *Dela → Lägg till på hemskärmen* och starta från ikonen – då blir det helskärm och spelet fungerar även utan internet.
 
-När du startar spelet väljer du namn på din markgubbe. Spelet sparar automatiskt namnet och var du är, i webbläsaren på den enhet du spelar på.
+När du startar spelet väljer du namn på din markgubbe. På startsidan finns också bonusbanan **Rasta Selma**: Johnny rastar Selma utanför Solvalla och måste plocka upp bajset innan barnen som spelar fotboll trampar i det.
+
+Spelet sparar automatiskt namnet och var du är, i webbläsaren på den enhet du spelar på.
 
 ## Filer
 
@@ -20,7 +22,7 @@ När du startar spelet väljer du namn på din markgubbe. Spelet sparar automati
 |---|---|
 | `index.html` | Hela spelet |
 | `hall1.jpg`, `hall2.jpg` | Bakgrundsbilder |
-| `img/` | Logotyper och sorteringsguide |
+| `img/` | Logotyper, sorteringsguide och foto på Selma |
 | `fnt/` | Typsnitten Bungee och Barlow med licenser (SIL Open Font License) |
 | `manifest.webmanifest`, `sw.js`, `icon-*.png` | Gör spelet installerbart och spelbart offline |
 | `.nojekyll` | Låter GitHub Pages visa filerna som de är |
